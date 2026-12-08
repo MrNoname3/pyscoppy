@@ -54,11 +54,13 @@ base_python() {
   "$uv" python find "$PY_VERSION"
 }
 
-# Once the OS Python is the pinned version, uv's download is not needed: drop
-# it, with the .venv built on it.
-if [ -d "$TOOLS" ] && is_pinned_python "$PYTHON"; then
-  echo "the OS Python is $PY_VERSION — removing $TOOLS and rebuilding .venv on it"
-  rm -rf "$TOOLS" "$VENV"
+# Once the OS Python is the pinned version, uv's download is not needed, unless
+# a working .venv is built on it: a sandboxed editor (a flatpak) sees the
+# checkout but not the host's /usr/bin, so only that .venv runs on both sides.
+if [ -d "$TOOLS" ] && is_pinned_python "$PYTHON" && ! { is_pinned_python "$VENV/bin/python" \
+    && [[ "$(readlink -f "$VENV/bin/python")" == "$(pwd -P)/$TOOLS/"* ]]; }; then
+  echo "the OS Python is $PY_VERSION — removing $TOOLS"
+  rm -rf "$TOOLS"
 fi
 
 # A venv breaks silently when the python it symlinks gets upgraded away, or
