@@ -123,9 +123,28 @@ gate_secret_scan() {
   secret_scan_end
 }
 
+# AGENTS.md opens with the template's shared rules, word for word, up to the
+# line that closes them; the repository's own rules follow it.
+gate_agents() {
+  step "AGENTS.md shared rules"
+  "$VENV/bin/python" - <<'PY'
+import hashlib
+import sys
+
+text = open("AGENTS.md", encoding="utf-8").read()
+head, sep, _ = text.partition("\n<!-- Managed by repo-template above this line;")
+if not sep:
+    sys.exit("FAIL: AGENTS.md has no line closing the template's shared rules")
+if hashlib.sha256(head.strip().encode()).hexdigest() != "f907fcf967644c72231e43ae40406c9c38ba9c80baeadfd7fc0c362583661204":
+    sys.exit("FAIL: AGENTS.md's shared rules differ from repo-template's: change them there")
+print("OK")
+PY
+}
+
 # The last step of every gate: no tracked file may still hold the conflict
 # markers a merge or a template update left in it.
 gate_done() {
+  gate_agents
   step "merge conflict markers"
   local markers
   markers="$(git grep -nE -e '^(<<<<<<<|>>>>>>>) ' -- ':(exclude)scripts/lib/gate.sh' || true)"
