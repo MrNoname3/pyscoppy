@@ -16,15 +16,15 @@ gate_toolchain
 gate_python
 
 step "import smoke test"
-"$VENV/bin/python" -c "import pyscoppy; from pyscoppy import protocol, client, dclient, daemon, webgui, cli, serial_port"
+"${VENV}/bin/python" -c "import pyscoppy; from pyscoppy import protocol, client, dclient, daemon, webgui, cli, serial_port"
 
 step "byte-compile"
-"$VENV/bin/python" -m compileall -q pyscoppy run.py tests
+"${VENV}/bin/python" -m compileall -q pyscoppy run.py tests
 echo "OK"
 
 step "unit tests"
 # Extra arguments go to the test runner: ./scripts/check.sh -v
-"$VENV/bin/python" -m unittest discover -s tests "$@"
+"${VENV}/bin/python" -m unittest discover -s tests "$@"
 gate_shellcheck
 gate_secret_scan
 gate_done
