@@ -1,30 +1,13 @@
-# Orientation for AI agents working in this repo
+# AGENTS.md
 
-<<<<<<< before updating
-This is a host-side driver for a **Scoppy** USB oscilloscope (a Raspberry Pi Pico,
-here on an FHDM FScope-500K analog board). Its whole point is **shared use**: one
-daemon owns the single serial connection and relays the live stream + control over
-a local Unix socket, so a **human (in a browser GUI) and you (an AI agent) drive
-the same scope at once** and stay in sync. Read this first; read
-[PROTOCOL.md](PROTOCOL.md) if you touch the wire protocol.
-=======
 The rules for working on this repository. Reply in the language the user
 writes in; everything written into the repository is in English. The shared
 rules come first; this repository's own rules, and what to read for a task,
 follow below the line that closes them. [README.md](README.md) is the map of
 the repository.
->>>>>>> after updating
 
-## Working with a human, live
+## Keep it publishable
 
-<<<<<<< before updating
-The usual setup: the human runs `python run.py` (daemon + web GUI) and watches the
-trace in a browser. You connect to the **same daemon** and share their view.
-
-**First, check the daemon is up** — nothing works without it:
-
-    python3 -m pyscoppy state      # prints the shared settings (or says it's not running)
-=======
 The repository is public: it may be
 mirrored, and history is forever. No secret, address, MAC, serial number,
 domain, user name, person's name or absolute home path goes into a commit,
@@ -42,7 +25,79 @@ neither redirected nor filtered, so the user can follow it live and the
 session can still answer; read the output when it ends. Run output is not
 saved to files. Check that the task really started; a watcher reports
 silence and stalls as well as the end.
->>>>>>> after updating
+
+## A check shows the result, not that something ran
+
+A change passes on the outcome it is for, compared with a known-good
+reference: a file against its expected contents, a service against an
+answer it gives. That a command exited 0 does not show it worked; what the
+user reports from a screen is a result too. Write "works" or "done" into the
+repository only from such a check.
+
+## Working files go in work/
+
+An agent's own temp directory may not be on the host's filesystem, so a path
+reported from there is one the user cannot open. Downloads, images and test
+harnesses go in `work/`: the directory is committed, its contents are
+gitignored, and anything in it can be deleted at any time. Secrets stay out
+of it. Nothing that must last (a key, state) goes in `/tmp`; say where such a
+file is. Open items, plans and dated checks go in `work/later.md`, in the
+language of the conversation; never a TODO file or a plans section in the
+repository. Files the work keeps needing go into the repository.
+
+## Commits
+
+Subject `<area>: <summary>` in lower case, body saying why. Commit as the work
+goes, straight to main unless several commits belong together; push only after
+the user has looked at it, unless they say otherwise. Add files by name and
+read `git diff --cached --stat` before committing, so no generated file goes
+in. No upstream issue or PR reference in a commit: a mirror would leave a
+trace in that project. Run `scripts/check.sh` before pushing: it is exactly
+what CI runs.
+
+## Comments and documents
+
+A comment says what the code does and why the tricky part is so, in a line or
+two. A fact has one home and the others link to it: a script's header
+describes the script, a document links to it rather than repeating it, and
+the README stays a map.
+
+## Scripts carry their extension
+
+A script is `NAME.sh` or `NAME.py`, a template of one `NAME.sh.j2`, so that
+the checks find it by its name; the command it is installed as may drop the
+extension. A file goes without one only where something requires the bare
+name: an initramfs hook, a `run-parts` directory, a file in an image's
+overlay tree.
+
+## Files the template manages
+
+Files that say "Managed by repo-template", and this file above the line that
+closes the shared rules, are overwritten by the template's next update:
+change them in repo-template. This repository's own checks go in `scripts/check.sh`,
+its secret-scan exceptions in `.secret-allow`.
+
+<!-- Managed by repo-template above this line; this repository's own rules follow. -->
+
+## This repository
+
+This is a host-side driver for a **Scoppy** USB oscilloscope (a Raspberry Pi Pico,
+here on an FHDM FScope-500K analog board). Its whole point is **shared use**: one
+daemon owns the single serial connection and relays the live stream + control over
+a local Unix socket, so a **human (in a browser GUI) and you (an AI agent) drive
+the same scope at once** and stay in sync. The operating guide below — how to start
+a session, what you can set vs. what only the human can, and how to read the data —
+is the canonical reference; read it before acting, and read
+[PROTOCOL.md](PROTOCOL.md) if you touch the wire protocol.
+
+## Working with a human, live
+
+The usual setup: the human runs `python run.py` (daemon + web GUI) and watches the
+trace in a browser. You connect to the **same daemon** and share their view.
+
+**First, check the daemon is up** — nothing works without it:
+
+    python3 -m pyscoppy state      # prints the shared settings (or says it's not running)
 
 - If it prints state, you're in the live session — go ahead.
 - If it's not running, bring up the **whole session yourself** so the human only
@@ -50,7 +105,6 @@ silence and stalls as well as the end.
   outlive the tool call that launches it — in Claude Code run it as a background
   process; otherwise `nohup … &` / `setsid`):
 
-<<<<<<< before updating
       python3 -m pyscoppy up            # daemon + GUI together (same as run.py)
 
   Then confirm it came up (`python3 -m pyscoppy state` returns settings) and give
@@ -201,74 +255,10 @@ See [HARDWARE.md](HARDWARE.md) for the analog ranges and full pin map.
   built-in ASCII renderer, not matplotlib). Keep it that way so it runs anywhere.
   (pyright is the one *dev-only* tool, used for type-checking — never imported at
   runtime.)
-- Code and docs in English. The whole package type-checks clean under Pyright /
-  Pylance **strict** (`pyrightconfig.json` covers `pyscoppy`, `run.py` and
-  `tests`) — keep it green.
-- **Before pushing, run `./scripts/check.sh`** — it byte-compiles, runs the
-  unit tests (`tests/`, hardware-free, stdlib `unittest`), pyright, shellcheck
-  and a secret scan, exactly the gate CI enforces (`.github/workflows/ci.yml`,
-  which calls the same script). Its shared steps come from repo-template
-  (`scripts/lib/gate.sh`); change those there, not here.
+- The whole package type-checks clean under Pyright / Pylance **strict**
+  (`pyrightconfig.json` covers `pyscoppy`, `run.py` and `tests`) — keep it green.
+- `./scripts/check.sh` byte-compiles, runs the unit tests (`tests/`,
+  hardware-free, stdlib `unittest`), pyright, shellcheck and a secret scan.
   Add a regression test when you nail down a new protocol fact.
 - Update PROTOCOL.md's validation status when you confirm or refute something on
   real hardware.
-=======
-A change passes on the outcome it is for, compared with a known-good
-reference: a file against its expected contents, a service against an
-answer it gives. That a command exited 0 does not show it worked; what the
-user reports from a screen is a result too. Write "works" or "done" into the
-repository only from such a check.
-
-## Working files go in work/
-
-An agent's own temp directory may not be on the host's filesystem, so a path
-reported from there is one the user cannot open. Downloads, images and test
-harnesses go in `work/`: the directory is committed, its contents are
-gitignored, and anything in it can be deleted at any time. Secrets stay out
-of it. Nothing that must last (a key, state) goes in `/tmp`; say where such a
-file is. Open items, plans and dated checks go in `work/later.md`, in the
-language of the conversation; never a TODO file or a plans section in the
-repository. Files the work keeps needing go into the repository.
-
-## Commits
-
-Subject `<area>: <summary>` in lower case, body saying why. Commit as the work
-goes, straight to main unless several commits belong together; push only after
-the user has looked at it, unless they say otherwise. Add files by name and
-read `git diff --cached --stat` before committing, so no generated file goes
-in. No upstream issue or PR reference in a commit: a mirror would leave a
-trace in that project. Run `scripts/check.sh` before pushing: it is exactly
-what CI runs.
-
-## Comments and documents
-
-A comment says what the code does and why the tricky part is so, in a line or
-two. A fact has one home and the others link to it: a script's header
-describes the script, a document links to it rather than repeating it, and
-the README stays a map.
-
-## Scripts carry their extension
-
-A script is `NAME.sh` or `NAME.py`, a template of one `NAME.sh.j2`, so that
-the checks find it by its name; the command it is installed as may drop the
-extension. A file goes without one only where something requires the bare
-name: an initramfs hook, a `run-parts` directory, a file in an image's
-overlay tree.
-
-## Files the template manages
-
-Files that say "Managed by repo-template", and this file above the line that
-closes the shared rules, are overwritten by the template's next update:
-change them in repo-template. This repository's own checks go in `scripts/check.sh`,
-its secret-scan exceptions in `.secret-allow`.
-
-<!-- Managed by repo-template above this line; this repository's own rules follow. -->
-
-## This repository
-
-Read only what the task needs:
-
-| For | Read |
-|---|---|
-| What the repository is, its layout, the commands | [README.md](README.md) |
->>>>>>> after updating
