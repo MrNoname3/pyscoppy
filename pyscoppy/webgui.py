@@ -13,7 +13,7 @@ import contextlib
 import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any
+from typing import Any, override
 
 from .dclient import DaemonClient, is_daemon_running
 
@@ -22,6 +22,7 @@ _CT = {".html": "text/html", ".js": "application/javascript", ".css": "text/css"
 
 
 class Handler(BaseHTTPRequestHandler):
+    @override
     def log_message(self, format: str, *args: Any) -> None:   # silence the access log
         pass
 

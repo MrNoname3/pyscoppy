@@ -9,5 +9,10 @@
     "firmware",
     "**/__pycache__"
   ],
-  "typeCheckingMode": "strict"
+  "typeCheckingMode": "strict",
+  "reportUnnecessaryTypeIgnoreComment": "error",
+  "reportImplicitOverride": "error",
+  "reportPropertyTypeMismatch": "error",
+  "reportImportCycles": "error",
+  "reportCallInDefaultInitializer": "error"
 }

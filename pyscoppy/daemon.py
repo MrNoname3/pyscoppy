@@ -20,7 +20,8 @@ import time
 from collections import deque
 from typing import Any, TypedDict
 
-from . import protocol as P
+import pyscoppy.protocol as P
+
 from .client import ScoppyClient
 
 DEFAULT_SOCK = "/tmp/scoppyd.sock"

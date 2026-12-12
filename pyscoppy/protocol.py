@@ -13,7 +13,7 @@ from __future__ import annotations
 import hashlib
 import struct
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, override
 
 START_BYTE = 255          # 0xff  - first byte of every frame (both directions)
 END_BYTE = 86             # 0x56  - terminator, ONLY on host->Pico frames
@@ -253,6 +253,7 @@ class Frame:
         self.version = version
         self.payload = payload
 
+    @override
     def __repr__(self) -> str:
         return f"Frame(type={self.msg_type}, ver={self.version}, len={len(self.payload)})"
 

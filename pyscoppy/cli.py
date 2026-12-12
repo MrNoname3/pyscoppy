@@ -23,7 +23,7 @@ import time
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any
 
-from . import protocol as P
+import pyscoppy.protocol as P
 
 if TYPE_CHECKING:
     from .dclient import DaemonClient

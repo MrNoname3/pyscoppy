@@ -7,7 +7,8 @@ import time
 from collections.abc import Iterator, Sequence
 from typing import Any
 
-from . import protocol as P
+import pyscoppy.protocol as P
+
 from .serial_port import SerialPort
 
 
