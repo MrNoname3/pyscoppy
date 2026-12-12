@@ -1,3 +1,9 @@
 # Scripts source their siblings by a path relative to themselves.
 source-path=SCRIPTDIR
 external-sources=true
+# Optional checks that find mistakes: an input variable never set, which(1),
+# a bare-string test, a needless cat. check-set-e-suppressed stays off: it
+# flags every predicate function called in an if.
+enable=check-unassigned-uppercase,deprecate-which,avoid-nullary-conditions,useless-use-of-cat
+# And the style ones: braces, [[ ]] in bash, quotes, a default case branch.
+enable=require-variable-braces,require-double-brackets,quote-safe-variables,add-default-case
