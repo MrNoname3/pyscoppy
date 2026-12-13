@@ -1,4 +1,4 @@
-_commit: v0.1.15
+_commit: v0.1.17
 _src_path: https://forge.invalid/MrNoname3/repo-template.git
 ansible: false
 ci_timeout: 10
