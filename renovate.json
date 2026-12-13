@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "local>MrNoname3/renovate-config"
+    "local>MrNoname3/repo-template//renovate/default"
   ]
 }
