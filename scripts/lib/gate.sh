@@ -5,6 +5,10 @@
 
 VENV=.venv
 
+# Ansible and Python refuse a locale the system lacks, as in a sandbox that
+# inherits the host's LANG; C.UTF-8 is always there.
+if [[ -n "$(locale 2>&1 >/dev/null)" ]]; then export LC_ALL=C.UTF-8; fi
+
 step() { printf '\n=== %s ===\n' "$1"; }
 
 # The repo-local toolchain (scripts/ensure-venv.sh), and the versions it runs.
